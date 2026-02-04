@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>شهد ❤️</title>
+<style>
+*{box-sizing:border-box;font-family:"Cairo", sans-serif;}
+body{
+  margin:0;
+  height:100vh;
+  background:url("bg.jpg") no-repeat center center fixed;
+  background-size:cover;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+}
+.hidden{display:none;}
+.box{
+  background:#ffb6c1; 
+  padding:35px;
+  border-radius:30px;
+  text-align:center;
+  width:90%;
+  max-width:650px;
+}
+img.question-img{
+  max-width:100%;
+  border-radius:25px;
+  margin-bottom:20px;
+}
+h2{
+  font-size:32px;
+  margin-bottom:25px;
+  color:#800000; 
+}
+button{
+  padding:16px 35px;
+  margin:12px;
+  font-size:24px;
+  border:none;
+  border-radius:40px;
+  background:#ffc0cb;
+  cursor:pointer;
+}
+button:hover{background:#ff9db0;}
+#heartImg{
+  width:240px;
+  cursor:pointer;
+  animation:pulse 1.2s infinite;
+}
+@keyframes pulse{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.15);}
+  100%{transform:scale(1);}
+}
+#floatingHearts {
+  position:absolute;
+  top:0;left:0;
+  width:100%;height:100%;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:9999;
+}
+.heart{
+  position:absolute;
+  background:url("heart_small.png") no-repeat center;
+  background-size:contain;
+  animation:floatUp linear forwards;
+}
+@keyframes floatUp{
+  0%{transform:translateY(0);opacity:1;}
+  100%{transform:translateY(-100vh);opacity:0;}
+}
+#poem{white-space:pre-line;font-size:24px;line-height:1.9;}
+#nextBtn{display:none;margin-top:25px;}
+#finalMsg{display:none;margin-top:20px;color:#fff;}
+</style>
+</head>
+<body>
+
+<audio id="clickSound" src="click.mp3"></audio>
+<audio id="poemSound" src="poem.mp3"></audio>
+<audio id="bgMusic" src="music.mp3" loop></audio>
+
+<div id="questionBox" class="box">
+  <img id="qImg" class="question-img">
+  <h2 id="qText"></h2>
+  <div id="answers"></div>
+</div>
+
+<div id="heartBox" class="box hidden">
+  <img id="heartImg" src="heart.png">
+  <h2>اضغطي على القلب ❤️</h2>
+</div>
+
+<div id="floatingHearts"></div>
+
+<div id="poemBox" class="box hidden">
+  <div id="poem"></div>
+  <button id="nextBtn">التالي</button>
+  <div id="finalMsg">أحبج من كل قلبي </div>
+</div>
+
+<script>
+const clickSound=document.getElementById("clickSound");
+const bgMusic=document.getElementById("bgMusic");
+const poemSound=document.getElementById("poemSound");
+
+let musicStarted=false;
+
+function play(sound){
+  sound.currentTime=0;
+  sound.play();
+}
+
+const questions=[
+ {text:"عندي سؤال…",img:"q1.png",answers:[{text:"تفضل",action:"next"}]},
+ {text:"تحبين أبو الحسن لو لا؟",img:"q1.png",answers:[
+   {text:"نعم",action:"next"},
+   {text:"لا",action:"force"}]},
+ {text:"تتزوجيني",img:"q2.png",answers:[
+   {text:"نعم",action:"next"},
+   {text:"نعم",action:"next"}]},
+ {text:"متاكدة؟",img:"q3.png",answers:[
+   {text:"نعم",action:"end"},
+   {text:"نعم",action:"end"}]}
+];
+
+let index=0;
+
+function typeText(el,text,speed=45){
+ el.innerHTML="";
+ let i=0;
+ const t=setInterval(()=>{
+   el.innerHTML+=text[i]||"";
+   i++;
+   if(i>=text.length)clearInterval(t);
+ },speed);
+}
+
+function showQuestion(){
+ const q=questions[index];
+ document.getElementById("qImg").src=q.img;
+ typeText(document.getElementById("qText"),q.text);
+ const ans=document.getElementById("answers");
+ ans.innerHTML="";
+ q.answers.forEach(a=>{
+   const b=document.createElement("button");
+   b.innerText=a.text;
+   b.onclick=()=>{
+     play(clickSound);
+     handle(a.action);
+   };
+   ans.appendChild(b);
+ });
+}
+
+function handle(action){
+ if(action==="next"){
+   if(!musicStarted){
+     bgMusic.play();
+     musicStarted=true;
+   }
+   index++;
+   showQuestion();
+ }
+if(action==="force"){
+  // اخفاء صورة السؤال السابق
+  document.getElementById("qImg").style.display = "none";
+
+  qText.innerHTML = `
+    <img src="force.png" style="max-width:100%;border-radius:20px;margin-bottom:15px;">
+    <div id="forceText"></div>
+  `;
+
+  typeText(
+    document.getElementById("forceText"),
+    "هسه غصبا عليج راح تحبيني 😌",
+    65
+  );
+
+  answers.innerHTML = "";
+
+  setTimeout(()=>{
+    // ارجاع صورة السؤال
+    document.getElementById("qImg").style.display = "block";
+    index++;
+    showQuestion();
+  },3500);
+}
+ if(action==="end"){
+   bgMusic.pause();
+   questionBox.classList.add("hidden");
+   heartBox.classList.remove("hidden");
+ }
+}
+
+const poemLines=[{text:"يا فائضَ الحُسنِ الذي",delay:0},{text:"أربكَ المعاني",delay:1500},{text:"وأتعبَ البلاغةَ",delay:3000},{text:"حين حاولتُ أن أصفكِ",delay:4500},{text:"",delay:6000},{text:"أنا لا أقول أحبكِ",delay:7000},{text:"لأن الحبَّ",delay:8500},{text:"كلمةٌ قصيرة",delay:9500},{text:"لا تسعُ هذا الخراب الجميل",delay:10500},{text:"الذي صنعتِه في قلبي",delay:12000},{text:"",delay:13500},{text:"أنتِ بدايةُ الرجفة",delay:14500},{text:"ونهايتُها",delay:16000},{text:"أنتِ السؤالُ",delay:17000},{text:"حين تعجزُ الإجابة",delay:18000},{text:"والصمتُ",delay:19000},{text:"حين يخونُ الكلام",delay:20000},{text:"",delay:21500},{text:"أحبكِ حُبًّا",delay:22500},{text:"لو أُلقيَ على الجبالِ",delay:24000},{text:"لانحنت",delay:25000},{text:"",delay:26500},{text:"شهدُ…",delay:27500},{text:"أنا رجلٌ",delay:29000},{text:"كلما ناداكِ",delay:30000},{text:"نسيَ اسمه",delay:31000},{text:"",delay:32500},{text:"أعشقكِ",delay:33500},{text:"عشقَ من لا يطلبُ نجاة",delay:35000},{text:"ولا يفاوضُ على قلبه",delay:36000},{text:"",delay:37500},{text:"إن قالوا لي: ما الوطن؟",delay:38500},{text:"قلتُ: شهد",delay:39500},{text:"",delay:41000},{text:"وإن غبتِ",delay:42000},{text:"اختلَّ اتجاهُ الزمن",delay:43500},{text:"وإن حضرتِ",delay:44500},{text:"صار الكونُ",delay:45500},{text:"أصغر من كفّيكِ ❤️",delay:46500}];
+
+function typePoemLines(el){
+  let fullPoem = poemLines.map(l => l.text).join("\n");
+  typeText(el, fullPoem, 35);
+}
+
+document.getElementById("heartImg").onclick=()=>{
+ play(clickSound);
+ bgMusic.pause();
+ poemSound.play();
+ heartBox.classList.add("hidden");
+ poemBox.classList.remove("hidden");
+ typePoemLines(poem);
+ setTimeout(()=>{
+   nextBtn.style.display="inline-block";
+   finalMsg.style.display="block";
+ },50000);
+};
+
+nextBtn.onclick=()=>location.href="final.html";
+
+showQuestion();
+</script>
+</body>
+</html>
